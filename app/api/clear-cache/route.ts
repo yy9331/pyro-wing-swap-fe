@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { redis } from '@/lib/redis'
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     console.log('Clearing all volume cache data...')
     
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get all volume cache keys
     const keys = await redis.keys('pool:*:volume24h')

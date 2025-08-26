@@ -1,0 +1,29 @@
+### PyroWingSwap 快速测试
+### 使用方法: 点击每个请求上方的 "Send Request" 按钮
+
+@baseUrl = http://localhost:3000/api
+
+### 1. 检查环境配置
+GET {{baseUrl}}/check-env
+
+###
+
+### 2. 查看缓存状态
+GET {{baseUrl}}/clear-cache
+
+###
+
+### 3. 获取管理员统计
+GET {{baseUrl}}/admin/volume-stats
+
+###
+
+### 4. 同步交易数据
+POST {{baseUrl}}/sync-trades
+
+###
+
+### 5. 清除缓存
+POST {{baseUrl}}/clear-cache
+
+###

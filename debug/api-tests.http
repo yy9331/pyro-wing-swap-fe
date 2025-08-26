@@ -1,0 +1,133 @@
+### PyroWingSwap API 测试文件
+### 使用方法: 在 VSCode 中安装 "REST Client" 插件，然后点击每个请求上方的 "Send Request"
+
+@baseUrl = http://localhost:3000/api
+
+# @poolId = 0x18FB67eDCf8c0ED21fD11E4FCdCaE23ab429EE6D PW/FLF
+# PW/DDL
+@poolId = 0x2C118062c46fb61FBF4458460C648388d22fdf87
+
+### 1. 环境检查
+GET {{baseUrl}}/check-env
+
+###
+
+### 2. 测试连接
+GET {{baseUrl}}/test-connections
+
+###
+
+### 3. 查看缓存信息
+GET {{baseUrl}}/clear-cache
+
+###
+
+### 4. 获取管理员统计
+GET {{baseUrl}}/admin/volume-stats
+
+###
+
+### 5. 获取池子交易量
+GET {{baseUrl}}/pool-volume/{{poolId}}
+
+###
+
+### 6. 测试池子交易量接口
+GET {{baseUrl}}/test-pool-volume
+
+###
+
+### 7. 调试 GraphQL
+GET {{baseUrl}}/debug-graphql
+
+###
+
+### 8. 调试 GraphQL Schema
+GET {{baseUrl}}/debug-graphql-schema
+
+###
+
+### 9. 同步交易数据
+POST {{baseUrl}}/sync-trades
+Content-Type: application/json
+
+###
+
+### 10. 清除缓存
+POST {{baseUrl}}/clear-cache
+Content-Type: application/json
+
+###
+
+### 11. 定时任务同步（需要 CRON_SECRET）
+POST {{baseUrl}}/cron/sync-volumes
+Authorization: Bearer YOUR_CRON_SECRET
+Content-Type: application/json
+
+###
+
+### 环境变量测试
+### 可以创建不同的环境文件来测试不同配置
+
+### 开发环境
+# @name dev
+# @baseUrl = http://localhost:3000/api
+
+### 生产环境
+# @name prod  
+# @baseUrl = https://your-production-domain.com/api
+
+### 测试不同池子地址
+### PW/FLF 池子
+GET {{baseUrl}}/pool-volume/0x18FB67eDCf8c0ED21fD11E4FCdCaE23ab429EE6D
+
+###
+
+### PW/DDL 池子
+GET {{baseUrl}}/pool-volume/0x2C118062c46fb61FBF4458460C648388d22fdf87
+
+###
+
+### FLF/DDL 池子 (未创建)
+GET {{baseUrl}}/pool-volume/0x0000000000000000000000000000000000000000
+
+###
+
+### 批量测试脚本
+### 可以复制以下内容到新的 .http 文件中进行批量测试
+
+### 批量测试 - 基础接口
+# @name batch-test
+GET {{baseUrl}}/check-env
+---
+GET {{baseUrl}}/test-connections
+---
+GET {{baseUrl}}/clear-cache
+---
+GET {{baseUrl}}/admin/volume-stats
+
+###
+
+### 批量测试 - 池子相关
+# @name pool-test
+GET {{baseUrl}}/pool-volume/{{poolId}}
+---
+GET {{baseUrl}}/test-pool-volume
+
+###
+
+### 批量测试 - 调试接口
+# @name debug-test
+GET {{baseUrl}}/debug-graphql
+---
+GET {{baseUrl}}/debug-graphql-schema
+
+###
+
+### 批量测试 - POST 接口
+# @name post-test
+POST {{baseUrl}}/sync-trades
+Content-Type: application/json
+---
+POST {{baseUrl}}/clear-cache
+Content-Type: application/json

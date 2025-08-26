@@ -7,10 +7,37 @@ import { FACTORY_ADDRESS, TEST_TOKENS } from '@/lib/constants'
 import * as dotenv from 'dotenv'
 dotenv.config()
 
+// Define types for swap events
+interface SwapEvent {
+  txHash: string
+  blockNumber: bigint
+  sender: string | undefined
+  to: string | undefined
+  amount0In: bigint | undefined
+  amount1In: bigint | undefined
+  amount0Out: bigint | undefined
+  amount1Out: bigint | undefined
+}
+
+interface SerializedSwapEvent {
+  txHash: string
+  blockNumber: string
+  sender: string
+  to: string
+  amount0In: string
+  amount1In: string
+  amount0Out: string
+  amount1Out: string
+}
+
 // Create viem client for Sepolia
 const client = createPublicClient({
   chain: sepolia,
-  transport: http(process.env.NEXT_PUBLIC_APP_URL! || process.env.INFURA_RPC_URL!)
+  transport: http(process.env.NEXT_PUBLIC_APP_URL! || process.env.INFURA_RPC_URL!, {
+    timeout: 60000, // 60 seconds timeout
+    retryCount: 3,  // Retry 3 times
+    retryDelay: 1000 // Wait 1 second between retries
+  })
 })
 
 // Factory ABI for getting pairs
@@ -59,7 +86,7 @@ async function getPairAddress(tokenA: string, tokenB: string) {
 }
 
 // Get swap events from a pair
-async function getSwapEvents(pairAddress: string, fromBlock: bigint, toBlock: bigint) {
+async function getSwapEvents(pairAddress: string, fromBlock: bigint, toBlock: bigint): Promise<SwapEvent[]> {
   try {
     const logs = await client.getLogs({
       address: pairAddress as `0x${string}`,
@@ -78,58 +105,6 @@ async function getSwapEvents(pairAddress: string, fromBlock: bigint, toBlock: bi
       fromBlock,
       toBlock
     })
-
-    console.log('get SwapEvents for logs', logs)
-    //   [0] get SwapEvents for logs [
-    //   [0]   {
-    //   [0]     eventName: 'Swap',
-    //   [0]     args: {
-    //   [0]       sender: '0xe6d9806164180eB95489800c4b6Ff5972f10c533',
-    //   [0]       to: '0xbd61c00E4B7C2a77Cd660304ddd852379F705ED6',
-    //   [0]       amount0In: 0n,
-    //   [0]       amount1In: 3131000000000000000000n,
-    //   [0]       amount0Out: 1347504044290631341436n,
-    //   [0]       amount1Out: 0n
-    //   [0]     },
-    //   [0]     removed: false,
-    //   [0]     logIndex: 108,
-    //   [0]     transactionIndex: 37,
-    //   [0]     transactionHash: '0x147433c7722e67e8e2138f4359cc3d03383415fe920df7240cee2ecbba21b76e',
-    //   [0]     blockHash: '0x07b344d9769f31a7391fe5ad10156359322363e61061b74f6899bcce583e5a7f',
-    //   [0]     blockNumber: 9059698n,
-    //   [0]     address: '0x2c118062c46fb61fbf4458460c648388d22fdf87',
-    //   [0]     data: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a9bb5a8740440c00000000000000000000000000000000000000000000000000490c600ce66151157c0000000000000000000000000000000000000000000000000000000000000000',
-    //   [0]     topics: [
-    //   [0]       '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
-    //   [0]       '0x000000000000000000000000e6d9806164180eb95489800c4b6ff5972f10c533',
-    //   [0]       '0x000000000000000000000000bd61c00e4b7c2a77cd660304ddd852379f705ed6'
-    //   [0]     ]
-    //   [0]   },
-    //   [0]   {
-    //   [0]     eventName: 'Swap',
-    //   [0]     args: {
-    //   [0]       sender: '0xe6d9806164180eB95489800c4b6Ff5972f10c533',
-    //   [0]       to: '0xbd61c00E4B7C2a77Cd660304ddd852379F705ED6',
-    //   [0]       amount0In: 0n,
-    //   [0]       amount1In: 6868000000000000000000n,
-    //   [0]       amount0Out: 2721752130963829541285n,
-    //   [0]       amount1Out: 0n
-    //   [0]     },
-    //   [0]     removed: false,
-    //   [0]     logIndex: 59,
-    //   [0]     transactionIndex: 24,
-    //   [0]     transactionHash: '0x0d6a8774ce838ac2f4509f7827e29f5fec27f6a9ab3795a554fc6653a34dfe53',
-    //   [0]     blockHash: '0x542c93fadae82728474c317bb8a27534841aa710d2013a064ed2651ac8795d37',
-    //   [0]     blockNumber: 9059705n,
-    //   [0]     address: '0x2c118062c46fb61fbf4458460c648388d22fdf87',
-    //   [0]     data: '0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017450a58bc6c6d000000000000000000000000000000000000000000000000000938be606a69985c9a50000000000000000000000000000000000000000000000000000000000000000',
-    //   [0]     topics: [
-    //   [0]       '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
-    //   [0]       '0x000000000000000000000000e6d9806164180eb95489800c4b6ff5972f10c533',
-    //   [0]       '0x000000000000000000000000bd61c00e4b7c2a77cd660304ddd852379f705ed6'
-    //   [0]     ]
-    //   [0]   }
-    //   [0] ]
 
     return logs.map(log => ({
       txHash: log.transactionHash,
@@ -212,10 +187,35 @@ export async function POST() {
     console.log('Starting trade data sync...')
     
     const testTokenPairs = getTestTokenPairs()
-    const currentBlock = await client.getBlockNumber()
-    const fromBlock = currentBlock - BigInt(1000) // Get last 1000 blocks for recent trades
     
-    for (const [tokenA, tokenB] of testTokenPairs) {6543
+    // Add retry logic for getting block number
+    let currentBlock: bigint | undefined
+    let retries = 0
+    const maxRetries = 3
+    
+    while (retries < maxRetries) {
+      try {
+        currentBlock = await client.getBlockNumber()
+        break
+      } catch (error) {
+        retries++
+        console.log(`Failed to get block number, attempt ${retries}/${maxRetries}:`, error)
+        if (retries >= maxRetries) {
+          throw new Error(`Failed to get block number after ${maxRetries} attempts`)
+        }
+        // Wait before retrying
+        await new Promise(resolve => setTimeout(resolve, 2000))
+      }
+    }
+    
+    if (!currentBlock) {
+      throw new Error('Failed to get current block number')
+    }
+    
+    const fromBlock = currentBlock - BigInt(1000) // Get last 1000 blocks for recent trades
+    let allSwapEvents: SwapEvent[] = []; // Collect all swap events
+    
+    for (const [tokenA, tokenB] of testTokenPairs) {
       const pairAddress = await getPairAddress(tokenA.address, tokenB.address)
       
       if (!pairAddress || pairAddress === '0x0000000000000000000000000000000000000000') {
@@ -228,8 +228,11 @@ export async function POST() {
       // Get swap events
       const swapEvents = await getSwapEvents(pairAddress, fromBlock, currentBlock)
       
-              // Insert trades into database
-        for (const event of swapEvents) {
+      // Collect swap events for response
+      allSwapEvents = allSwapEvents.concat(swapEvents)
+      
+      // Insert trades into database
+      for (const event of swapEvents) {
           // Skip events with undefined amounts
           if (event.amount0In === undefined || event.amount1In === undefined) {
             continue
@@ -260,7 +263,25 @@ export async function POST() {
     }
 
     console.log('Trade data sync completed')
-    return NextResponse.json({ success: true, message: 'Trade data synced successfully' })
+    
+    // Convert BigInt values to strings for JSON serialization
+    const serializedSwapEvents: SerializedSwapEvent[] = allSwapEvents.map((event: SwapEvent) => ({
+      txHash: event.txHash,
+      blockNumber: event.blockNumber.toString(), // Convert BigInt to string
+      sender: event.sender || '',
+      to: event.to || '',
+      amount0In: event.amount0In?.toString() || '0', // Convert BigInt to string with fallback
+      amount1In: event.amount1In?.toString() || '0', // Convert BigInt to string with fallback
+      amount0Out: event.amount0Out?.toString() || '0', // Convert BigInt to string with fallback
+      amount1Out: event.amount1Out?.toString() || '0' // Convert BigInt to string with fallback
+    }))
+    
+    return NextResponse.json({ 
+      success: true, 
+      message: 'Trade data synced successfully', 
+      swapEvents: serializedSwapEvents,
+      totalEvents: allSwapEvents.length
+    })
     
   } catch (error) {
     console.error('Error in trade sync:', error)

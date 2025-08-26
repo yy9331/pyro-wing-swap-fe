@@ -61,6 +61,28 @@ bun run build
 - **FLF**: Fluffy Token (0xd9498f3e809f2fbb55387029f84aff1d5e6f6ae7)
 - **DDL**: Doodle Token (0x488a807bee04c2df580098366922140102e508b1)
 
+## 流动性池 ID
+
+项目中的流动性池使用智能合约地址作为唯一标识符：
+
+### 当前活跃池子
+- **PW/FLF 池**: `0x18FB67eDCf8c0ED21fD11E4FCdCaE23ab429EE6D`
+- **PW/DDL 池**: `0x2C118062c46fb61FBF4458460C648388d22fdf87`
+- **FLF/DDL 池**: `0x0000000000000000000000000000000000000000` (未创建)
+
+### 池子 ID 使用场景
+- **API 接口**: `/api/pool-volume/[poolId]` - 查询特定池子的交易量数据
+- **缓存键**: `pool:{poolId}:volume24h` - Redis 缓存池子 24 小时交易量
+- **数据库**: `pool_id` 字段关联交易记录和池子数据
+- **GraphQL**: 查询特定池子的交易历史和统计数据
+
+### 如何获取池子地址
+池子地址通过 Factory 合约的 `getPair()` 函数计算得出，基于两个代币的地址。在代码中通过 `getPairAddress()` 函数获取：
+
+```typescript
+const pairAddress = await getPairAddress(tokenA.address, tokenB.address)
+```
+
 ## 项目结构
 
 ```
