@@ -1,8 +1,9 @@
 import { useReadContract } from 'wagmi'
 import { FACTORY_ADDRESS, TEST_TOKENS, ZERO_ADDRESS } from '@/lib/constants'
-import { factoryAbi, pairAbi, erc20Abi, publicClient } from '@/lib/contract'
-import { formatEther, parseEther, parseAbi, formatUnits } from 'viem'
+import { factoryAbi, pairAbi } from '@/lib/contract'
+import { formatUnits } from 'viem'
 import { useState, useEffect } from 'react'
+import { calculateImpermanentLoss } from '@/lib/utils'
 
 export interface PoolData {
   token0: string
@@ -17,6 +18,7 @@ export interface PoolData {
   lpTokens: number
   exists: boolean
   isLoading: boolean // New loading state 新增加载状态
+  impermanentLoss: number // 无常损失
 }
 
 export function usePoolData(tokenA: string, tokenB: string): PoolData {
@@ -231,6 +233,17 @@ export function usePoolData(tokenA: string, tokenB: string): PoolData {
 
       // TVL priced in tokenA: A + B converted at current mid-price TVL 以 tokenA 计价：A + B 按当前中价折算
       const tvlInA = reserveAFormatted + reserveBFormatted * priceBinA
+
+      const currentReserveA = reserveAFormatted
+      const currentReserveB = reserveBFormatted
+      // 模拟初始储备（假设初始价格比当前价格有变化，用于演示 IL 计算, IL 必须基于 ETH 价格变化
+      // 这里使用一个小的价格变化来模拟真实的 IL 情况
+      // TODO: 融入 eth 代币, 交换
+      const priceChangeFactor = 1.05 // 5% 模拟市场价格的变化. 
+      const initialReserveA = reserveAFormatted * priceChangeFactor
+      const initialReserveB = reserveBFormatted / priceChangeFactor
+
+      const impermanentLoss = calculateImpermanentLoss(initialReserveA, initialReserveB, currentReserveA, currentReserveB)
       
       return {
         token0: tokenA,
@@ -244,7 +257,8 @@ export function usePoolData(tokenA: string, tokenB: string): PoolData {
         dailyFees,
         lpTokens: parseFloat(totalSupplyFormatted.toFixed(2)),
         exists: true,
-        isLoading: false, // Data loading completed 数据加载完成
+        isLoading: false, // Data loading completed 数据加载完成,
+        impermanentLoss: parseFloat(impermanentLoss.toFixed(2))
       }
     }
   }
@@ -265,5 +279,6 @@ export function usePoolData(tokenA: string, tokenB: string): PoolData {
     lpTokens: 0,
     exists: Boolean(poolExists && !isLoading), /* Only return true when loading is complete and pool exists 只有在加载完成且池子存在时才返回 true */
     isLoading: Boolean(isLoading), /* Return loading state 返回加载状态 */
+    impermanentLoss: 0, // default value
   }
 }

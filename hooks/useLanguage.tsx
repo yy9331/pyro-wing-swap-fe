@@ -89,6 +89,8 @@ const translations = {
     'dailyFeesDescription': '每日交易手续费收入 (0.3%费率)',
     'totalAmountOfLPTokens': '流动性提供者代币总量',
     'fetchingDataFromBlockchain': '正在从区块链获取数据',
+    'impermanentLoss': '无常损失 (IL)',
+    'currentIL': '当前 IL',
   },
   en: {
     // Header
@@ -165,6 +167,8 @@ const translations = {
     'dailyFeesDescription': 'Daily trading fee income (0.3% fee rate)',
     'totalAmountOfLPTokens': 'Total amount of LP tokens',
     'fetchingDataFromBlockchain': 'Fetching data from blockchain',
+    'impermanentLoss': 'Impermanent Loss (IL)',
+    'currentIL': 'Current IL',
   }
 }
 

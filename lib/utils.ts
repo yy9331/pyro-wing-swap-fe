@@ -96,3 +96,33 @@ export function formatTokenAmount(weiAmount: string | number | bigint, decimals:
     return '0'
   }
 }
+
+// Impermanent Loss 计算函数
+// 计算无常损失
+export function calculateImpermanentLoss(
+  initialReserveA: number,
+  initialReserveB: number,
+  currentReserveA: number,
+  currentReserveB: number
+): number {
+  // 初始价格比率
+  const initialRatio = initialReserveB / initialReserveA
+  
+  // 当前价格比率
+  const currentRatio = currentReserveB / currentReserveA
+  
+  // 价格变化比率
+  const priceRatio = currentRatio / initialRatio
+  
+  if (priceRatio === 1) return 0
+  
+  // IL公式
+  const sqrtRatio = Math.sqrt(priceRatio)
+  const il = (2 * sqrtRatio / (1 + priceRatio)) - 1
+  
+  // 返回百分比（负值表示损失）
+  return il * 100
+}
+
+// 示例使用
+// const il = calculateImpermanentLoss(1000, 1000, 1000, 2000) // ≈ -5.72% (价格翻倍)

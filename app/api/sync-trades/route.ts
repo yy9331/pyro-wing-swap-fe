@@ -32,14 +32,13 @@ const FACTORY_ABI = parseAbi([
 function getTestTokenPairs() {
   const pairs = []
   const tokens = Object.values(TEST_TOKENS)
-  console.log('tokens', tokens)
   
   for (let i = 0; i < tokens.length; i++) {
     for (let j = i + 1; j < tokens.length; j++) {
       pairs.push([tokens[i], tokens[j]])
     }
   }
-  
+
   return pairs
 }
 
@@ -79,6 +78,58 @@ async function getSwapEvents(pairAddress: string, fromBlock: bigint, toBlock: bi
       fromBlock,
       toBlock
     })
+
+    console.log('get SwapEvents for logs', logs)
+    //   [0] get SwapEvents for logs [
+    //   [0]   {
+    //   [0]     eventName: 'Swap',
+    //   [0]     args: {
+    //   [0]       sender: '0xe6d9806164180eB95489800c4b6Ff5972f10c533',
+    //   [0]       to: '0xbd61c00E4B7C2a77Cd660304ddd852379F705ED6',
+    //   [0]       amount0In: 0n,
+    //   [0]       amount1In: 3131000000000000000000n,
+    //   [0]       amount0Out: 1347504044290631341436n,
+    //   [0]       amount1Out: 0n
+    //   [0]     },
+    //   [0]     removed: false,
+    //   [0]     logIndex: 108,
+    //   [0]     transactionIndex: 37,
+    //   [0]     transactionHash: '0x147433c7722e67e8e2138f4359cc3d03383415fe920df7240cee2ecbba21b76e',
+    //   [0]     blockHash: '0x07b344d9769f31a7391fe5ad10156359322363e61061b74f6899bcce583e5a7f',
+    //   [0]     blockNumber: 9059698n,
+    //   [0]     address: '0x2c118062c46fb61fbf4458460c648388d22fdf87',
+    //   [0]     data: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a9bb5a8740440c00000000000000000000000000000000000000000000000000490c600ce66151157c0000000000000000000000000000000000000000000000000000000000000000',
+    //   [0]     topics: [
+    //   [0]       '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
+    //   [0]       '0x000000000000000000000000e6d9806164180eb95489800c4b6ff5972f10c533',
+    //   [0]       '0x000000000000000000000000bd61c00e4b7c2a77cd660304ddd852379f705ed6'
+    //   [0]     ]
+    //   [0]   },
+    //   [0]   {
+    //   [0]     eventName: 'Swap',
+    //   [0]     args: {
+    //   [0]       sender: '0xe6d9806164180eB95489800c4b6Ff5972f10c533',
+    //   [0]       to: '0xbd61c00E4B7C2a77Cd660304ddd852379F705ED6',
+    //   [0]       amount0In: 0n,
+    //   [0]       amount1In: 6868000000000000000000n,
+    //   [0]       amount0Out: 2721752130963829541285n,
+    //   [0]       amount1Out: 0n
+    //   [0]     },
+    //   [0]     removed: false,
+    //   [0]     logIndex: 59,
+    //   [0]     transactionIndex: 24,
+    //   [0]     transactionHash: '0x0d6a8774ce838ac2f4509f7827e29f5fec27f6a9ab3795a554fc6653a34dfe53',
+    //   [0]     blockHash: '0x542c93fadae82728474c317bb8a27534841aa710d2013a064ed2651ac8795d37',
+    //   [0]     blockNumber: 9059705n,
+    //   [0]     address: '0x2c118062c46fb61fbf4458460c648388d22fdf87',
+    //   [0]     data: '0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017450a58bc6c6d000000000000000000000000000000000000000000000000000938be606a69985c9a50000000000000000000000000000000000000000000000000000000000000000',
+    //   [0]     topics: [
+    //   [0]       '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
+    //   [0]       '0x000000000000000000000000e6d9806164180eb95489800c4b6ff5972f10c533',
+    //   [0]       '0x000000000000000000000000bd61c00e4b7c2a77cd660304ddd852379f705ed6'
+    //   [0]     ]
+    //   [0]   }
+    //   [0] ]
 
     return logs.map(log => ({
       txHash: log.transactionHash,
@@ -164,7 +215,7 @@ export async function POST() {
     const currentBlock = await client.getBlockNumber()
     const fromBlock = currentBlock - BigInt(1000) // Get last 1000 blocks for recent trades
     
-    for (const [tokenA, tokenB] of testTokenPairs) {
+    for (const [tokenA, tokenB] of testTokenPairs) {6543
       const pairAddress = await getPairAddress(tokenA.address, tokenB.address)
       
       if (!pairAddress || pairAddress === '0x0000000000000000000000000000000000000000') {
@@ -202,6 +253,8 @@ export async function POST() {
 
       // Calculate and update 24h volume
       const { volume24h_a, volume24h_b } = await calculate24hVolume(pairAddress)
+
+      // console.log('volume24h_a, volume24h_b ➡️➡️➡️➡️', volume24h_a, volume24h_b)
       await updatePoolData(pairAddress, tokenA.address, tokenB.address, volume24h_a, volume24h_b)
       await cachePoolData(pairAddress, volume24h_a, volume24h_b)
     }

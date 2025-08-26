@@ -157,6 +157,19 @@ export function LiquidityPools() {
                         </span>
                       </div>
                     </div>
+                    {/* <div className="pt-2 border-t border-orange-200 dark:border-gray-700">
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('impermanentLoss')}</div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">{t('currentIL')}</span>
+                        <span className={`font-medium ${
+                          pool.data.impermanentLoss < -5 ? 'text-red-600 dark:text-red-400' : 
+                          pool.data.impermanentLoss < -2 ? 'text-orange-600 dark:text-orange-400' : 
+                          'text-gray-900 dark:text-white'
+                        }`}>
+                          {formatPercentage(pool.data.impermanentLoss)}
+                        </span>
+                      </div>
+                    </div> */}
                   </>
                 ) : (
                   // Pool doesn't exist: Show message to create pool 池子不存在：显示创建池子的消息
