@@ -21,6 +21,8 @@ export const Header = () => {
   // 添加ref用于检测点击外部
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
+  const settingsMenuRef = useRef<HTMLDivElement>(null)
+  const settingsButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') as 'light' | 'dark'
@@ -48,11 +50,12 @@ export const Header = () => {
     { href: '/liquidity', label: t('nav.liquidity') }
   ]
 
-  // 点击外部关闭移动端菜单
+  // 点击外部关闭移动端菜单和设置菜单
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node
       
+      // 关闭移动端菜单
       if (isMobileMenuOpen && 
           mobileMenuRef.current && 
           !mobileMenuRef.current.contains(target) &&
@@ -60,13 +63,22 @@ export const Header = () => {
           !mobileMenuButtonRef.current.contains(target)) {
         setIsMobileMenuOpen(false)
       }
+      
+      // 关闭设置菜单
+      if (isMenuOpen && 
+          settingsMenuRef.current && 
+          !settingsMenuRef.current.contains(target) &&
+          settingsButtonRef.current &&
+          !settingsButtonRef.current.contains(target)) {
+        setIsMenuOpen(false)
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [isMobileMenuOpen])
+  }, [isMobileMenuOpen, isMenuOpen])
 
   return (
     <header className="border-b border-orange-200 dark:border-gray-800 bg-white/80 dark:bg-black/20 backdrop-blur-sm relative z-50">
@@ -106,12 +118,13 @@ export const Header = () => {
           </nav>
 
           {/* Settings Menu */}
-          <div className="relative z-[200] flex-shrink-0">
+          <div className="relative z-[200] flex-shrink-0" ref={settingsMenuRef}>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="flex items-center space-x-2 text-gray-700 dark:text-gray-300 hover:bg-orange-100 dark:hover:bg-gray-700 animated-button px-4 py-2 text-base"
+              ref={settingsButtonRef}
             >
               <Settings className="h-4 w-4" />
               <span className="text-sm font-medium">{t('nav.settings')}</span>
