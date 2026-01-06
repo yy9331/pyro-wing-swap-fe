@@ -31,13 +31,20 @@ interface SerializedSwapEvent {
 }
 
 // Create viem client for Sepolia
+// 优先使用后端环境变量中的 RPC（不应该使用 NEXT_PUBLIC_APP_URL）
+const sepoliaRpcUrl =
+  process.env.SEPOLIA_RPC_URL ||
+  process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL
+
 const client = createPublicClient({
   chain: sepolia,
-  transport: http(process.env.NEXT_PUBLIC_APP_URL! || process.env.INFURA_RPC_URL!, {
-    timeout: 60000, // 60 seconds timeout
-    retryCount: 3,  // Retry 3 times
-    retryDelay: 1000 // Wait 1 second between retries
-  })
+  transport: sepoliaRpcUrl
+    ? http(sepoliaRpcUrl, {
+        timeout: 60000, // 60 seconds timeout
+        retryCount: 3, // Retry 3 times
+        retryDelay: 1000, // Wait 1 second between retries
+      })
+    : http(),
 })
 
 // Factory ABI for getting pairs

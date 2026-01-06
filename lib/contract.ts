@@ -1,9 +1,16 @@
 import { createPublicClient, http, parseAbi } from 'viem'
 import { sepolia } from 'viem/chains'
+import { NETWORKS } from './constants'
+
+// 优先使用环境变量中的自定义 RPC，其次使用项目常量中的默认 RPC，最后回退到 viem 默认 RPC
+const sepoliaRpcUrl =
+  process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL ||
+  process.env.SEPOLIA_RPC_URL ||
+  NETWORKS.sepolia.rpcUrl
 
 export const publicClient = createPublicClient({
-    chain: sepolia,
-    transport: http()
+  chain: sepolia,
+  transport: sepoliaRpcUrl ? http(sepoliaRpcUrl) : http(),
 })
 
 // 基础 ERC20 ABI
